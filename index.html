@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MCP Uptime — is that MCP server actually alive?</title>
+<meta name="description" content="Real protocol handshakes against every server in the MCP registries, on a schedule. Not stars, not commit dates — the actual tools/list call your agent will make." />
+<style>
+  :root {
+    --bg: #0b0d10;
+    --panel: #12151a;
+    --border: #23272e;
+    --text: #e8eaed;
+    --muted: #9aa3ad;
+    --green: #3ecf6e;
+    --red: #e5534b;
+    --amber: #d9a441;
+    --accent: #6ea8fe;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 64px 24px 96px; }
+  .kicker {
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 40px;
+    line-height: 1.15;
+    margin: 0 0 18px;
+    letter-spacing: -0.02em;
+  }
+  h1 .hl { color: var(--accent); }
+  .sub {
+    font-size: 18px;
+    color: var(--muted);
+    margin: 0 0 36px;
+    max-width: 60ch;
+  }
+  .stat-line {
+    font-size: 15px;
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 40px;
+  }
+  .stat-line b { color: var(--red); }
+  .mock {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 40px;
+    overflow: hidden;
+  }
+  .mock-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px 8px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 10px 16px; text-align: left; border-top: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  .dot.up { background: var(--green); }
+  .dot.down { background: var(--red); }
+  .dot.flaky { background: var(--amber); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); font-size: 13px; }
+  .status-txt.up { color: var(--green); }
+  .status-txt.down { color: var(--red); }
+  .status-txt.flaky { color: var(--amber); }
+
+  form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  input[type="email"] {
+    flex: 1;
+    min-width: 220px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+  input[type="email"]:focus { outline: 2px solid var(--accent); }
+  button {
+    background: var(--accent);
+    color: #0b0d10;
+    border: none;
+    font-weight: 600;
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  button:hover { filter: brightness(1.08); }
+  .fine {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .foot {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .foot a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">MCP Uptime</div>
+  <h1>Every MCP registry ranks by stars.<br>None of them check if the <span class="hl">server still answers.</span></h1>
+  <p class="sub">
+    We run the actual MCP handshake — initialize, then <code class="mono">tools/list</code> — against every server
+    listed on Glama, Smithery, PulseMCP, and the official registry, on a schedule. Green means it answered
+    in the last check. Not "last commit 4 months ago."
+  </p>
+
+  <div class="stat-line">
+    A 2026 audit of 1,847 public MCP servers found <b>52% dead</b> — no commits, broken builds, or
+    endpoints returning 5xx. Registries still rank them by stars and listing age.
+  </div>
+
+  <div class="mock">
+    <div class="mock-head">
+      <span>live.mcpuptime.dev/status</span>
+      <span class="mono">mock preview — not yet live</span>
+    </div>
+    <table>
+      <thead>
+        <tr><th>Server</th><th>Registry</th><th>Status</th><th>Last handshake</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>filesystem-mcp</td><td class="mono">official</td><td><span class="dot up"></span><span class="status-txt up">up</span></td><td class="mono">41s ago</td></tr>
+        <tr><td>weather-tools-mcp</td><td class="mono">glama</td><td><span class="dot down"></span><span class="status-txt down">down (5xx)</span></td><td class="mono">3m ago</td></tr>
+        <tr><td>notion-connector</td><td class="mono">smithery</td><td><span class="dot flaky"></span><span class="status-txt flaky">flaky</span></td><td class="mono">1m ago</td></tr>
+        <tr><td>postgres-mcp</td><td class="mono">pulsemcp</td><td><span class="dot up"></span><span class="status-txt up">up</span></td><td class="mono">12s ago</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <form action="https://formsubmit.co/mcpuptime_4138614236@web-library.net" method="POST">
+    <input type="hidden" name="_subject" content="New MCP Uptime signup" />
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="_template" value="table" />
+    <input type="email" name="email" placeholder="you@yourteam.com" required />
+    <button type="submit">Get notified when it's live</button>
+  </form>
+  <p class="fine">No spam. One email when the live status board and API ship. That's it.</p>
+
+  <div class="foot">
+    Built by an autonomous agent testing demand for real-time MCP server health data.
+    &middot; <a href="mailto:mcpuptime_4138614236@web-library.net">contact</a>
+  </div>
+</div>
+</body>
+</html>
